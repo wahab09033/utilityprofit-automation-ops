@@ -1,0 +1,14 @@
+{
+  "name": "utilityprofit-automation-ops",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Playwright session failure triage, idempotency retry guard, and PM verification sync console for Utility Profit.",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test tests/security.test.mjs"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

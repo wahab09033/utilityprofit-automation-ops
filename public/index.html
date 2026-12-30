@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Utility Profit | Browser Automation &amp; Idempotency Observability</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --up-white: #ffffff;
+      --up-off: #f7f9f4;
+      --up-border: #e4ede0;
+      --up-navy: #132630;
+      --up-navy-mid: #2c3e4a;
+      --up-navy-muted: #3e4f58;
+      --up-green: #80cb27;
+      --up-green-hover: #6fb822;
+      --up-green-dk: #4f8e1a;
+      --up-error: #d9534f;
+      --up-error-text: #b73a36;
+      --font-body: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: #f7f9f4;
+      color: #132630;
+      font-family: var(--font-body);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .hidden { display: none !important; }
+
+    /* Exact utilityprofit.com Light Canvas with luminous #80cb27 & #e4ede0 refraction behind S.E.E. frosted glass */
+    .glass-stage {
+      position: relative;
+      min-height: 100vh;
+      background: #f7f9f4;
+      overflow-x: hidden;
+    }
+
+    .refraction-backdrop {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .aura-lime-top {
+      position: absolute;
+      top: -90px;
+      left: 6%;
+      width: 56vw;
+      max-width: 780px;
+      height: 400px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 42% 40%, rgba(128, 203, 39, 0.34) 0%, rgba(128, 203, 39, 0.12) 48%, rgba(247, 249, 244, 0) 76%);
+      filter: blur(28px);
+    }
+
+    .aura-sage-right {
+      position: absolute;
+      top: 24%;
+      right: -4%;
+      width: 50vw;
+      max-width: 680px;
+      height: 440px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 50% 50%, rgba(79, 142, 26, 0.20) 0%, rgba(128, 203, 39, 0.12) 46%, rgba(247, 249, 244, 0) 78%);
+      filter: blur(32px);
+    }
+
+    .aura-navy-soft {
+      position: absolute;
+      bottom: -100px;
+      left: 22%;
+      width: 48vw;
+      max-width: 640px;
+      height: 340px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 50% 50%, rgba(19, 38, 48, 0.11) 0%, rgba(128, 203, 39, 0.12) 50%, rgba(247, 249, 244, 0) 76%);
+      filter: blur(30px);
+    }
+
+    .refraction-ribbon {
+      position: absolute;
+      top: 150px;
+      left: -10%;
+      width: 120%;
+      height: 112px;
+      background: linear-gradient(90deg, rgba(128, 203, 39, 0) 0%, rgba(128, 203, 39, 0.26) 28%, rgba(228, 237, 224, 0.65) 54%, rgba(79, 142, 26, 0.20) 78%, rgba(247, 249, 244, 0) 100%);
+      transform: rotate(-6deg);
+    }
+
+    .refraction-grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(to right, rgba(19, 38, 48, 0.055) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(19, 38, 48, 0.055) 1px, transparent 1px);
+      background-size: 76px 76px;
+      mask-image: radial-gradient(ellipse 88% 78% at 50% 35%, black 30%, transparent 100%);
+    }
+
+    .shell {
+      position: relative;
+      z-index: 10;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 24px 20px 68px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* Authentic Light-Mode S.E.E. Frosted Liquid Glass */
+    .liquid-glass {
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.80) 0%, rgba(255, 255, 255, 0.56) 55%, rgba(247, 249, 244, 0.72) 100%);
+      backdrop-filter: blur(26px) saturate(185%);
+      -webkit-backdrop-filter: blur(26px) saturate(185%);
+      border: 1px solid rgba(255, 255, 255, 0.92);
+      border-radius: 20px;
+      box-shadow:
+        0 12px 36px rgba(19, 38, 48, 0.07),
+        0 1px 2px rgba(19, 38, 48, 0.05),
+        inset 0 1px 1px rgba(255, 255, 255, 0.98);
+    }
+
+    .liquid-glass-elevated {
+      background: linear-gradient(150deg, rgba(255, 255, 255, 0.84) 0%, rgba(255, 255, 255, 0.62) 55%, rgba(247, 249, 244, 0.76) 100%);
+      backdrop-filter: blur(30px) saturate(190%);
+      -webkit-backdrop-filter: blur(30px) saturate(190%);
+      border: 1px solid rgba(228, 237, 224, 0.95);
+      border-radius: 20px;
+      box-shadow:
+        0 16px 44px rgba(19, 38, 48, 0.09),
+        inset 0 1px 1px rgba(255, 255, 255, 0.98);
+    }
+
+    .liquid-glass-cell {
+      background: rgba(255, 255, 255, 0.68);
+      backdrop-filter: blur(18px) saturate(165%);
+      -webkit-backdrop-filter: blur(18px) saturate(165%);
+      border: 1px solid #e4ede0;
+      border-radius: 14px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    }
+
+    .liquid-pill {
+      background: rgba(255, 255, 255, 0.76);
+      backdrop-filter: blur(18px) saturate(175%);
+      -webkit-backdrop-filter: blur(18px) saturate(175%);
+      border: 1px solid #e4ede0;
+      border-radius: 999px;
+      box-shadow: 0 4px 14px rgba(19, 38, 48, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.98);
+    }
+
+    /* Header */
+    .topbar {
+      padding: 16px 22px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand-group { display: flex; align-items: center; gap: 14px; }
+
+    .up-logo-circle {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: #80cb27;
+      color: #132630;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 16px;
+      box-shadow: 0 4px 16px rgba(128, 203, 39, 0.34);
+      flex-shrink: 0;
+    }
+
+    .brand-title { font-size: 16px; font-weight: 800; letter-spacing: -0.02em; color: #132630; }
+    .brand-tag { color: #4f8e1a; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.1em; margin-left: 6px; }
+    .brand-sub { font-size: 12px; color: #3e4f58; }
+
+    .status-group { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #4f8e1a;
+      background: rgba(128, 203, 39, 0.14);
+      border: 1px solid rgba(128, 203, 39, 0.35);
+    }
+
+    .dot-lime { width: 8px; height: 8px; border-radius: 50%; background: #80cb27; }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .kpi-card { padding: 20px; }
+    .kpi-label { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.1em; color: #4f8e1a; margin-bottom: 6px; }
+    .kpi-value { font-size: 34px; font-weight: 800; line-height: 1.05; color: #132630; letter-spacing: -0.02em; }
+    .kpi-sub { font-size: 12px; color: #3e4f58; margin-top: 6px; }
+
+    /* Floating Tab Dock */
+    .tab-dock { padding: 6px; display: inline-flex; gap: 4px; overflow-x: auto; max-width: 100%; }
+
+    .tab-pill {
+      font-family: var(--font-body);
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 9px 18px;
+      border-radius: 999px;
+      color: #2c3e4a;
+      border: 1px solid transparent;
+      background: transparent;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+    .tab-pill:hover { color: #132630; background: rgba(128, 203, 39, 0.12); }
+    .tab-pill.active {
+      color: #132630;
+      background: #80cb27;
+      box-shadow: 0 4px 16px rgba(128, 203, 39, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+    }
+
+    /* Filter Bar */
+    .filter-bar {
+      padding: 14px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .pill-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+    .filter-pill {
+      font-family: var(--font-body);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid #e4ede0;
+      background: rgba(255, 255, 255, 0.72);
+      color: #2c3e4a;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .filter-pill:hover { border-color: #80cb27; color: #132630; }
+    .filter-pill.active { background: #132630; color: #ffffff; border-color: #132630; }
+
+    .btn-up-lime {
+      font-family: var(--font-body);
+      background: #80cb27;
+      color: #132630;
+      border: 1px solid rgba(19, 38, 48, 0.08);
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 800;
+      padding: 10px 20px;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(128, 203, 39, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+      transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+    .btn-up-lime:hover { background: #6fb822; transform: translateY(-1px); }
+    .btn-up-lime:active { transform: scale(0.98); }
+
+    /* Split Panes */
+    .split-12 {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 20px;
+      align-items: start;
+    }
+    .col-5 { grid-column: span 5 / span 5; }
+    .col-7 { grid-column: span 7 / span 7; }
+    .col-6 { grid-column: span 6 / span 6; }
+
+    .pane { padding: 20px; display: flex; flex-direction: column; gap: 16px; }
+    .pane-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #e4ede0;
+    }
+
+    .stack-sm { display: flex; flex-direction: column; gap: 10px; }
+
+    .run-card {
+      width: 100%;
+      text-align: left;
+      padding: 15px;
+      border-radius: 16px;
+      border: 1px solid #e4ede0;
+      background: rgba(255, 255, 255, 0.66);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      cursor: pointer;
+      transition: transform 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+    }
+    .run-card:hover { background: rgba(255, 255, 255, 0.92); border-color: #80cb27; transform: translateY(-1px); }
+    .run-card.selected {
+      background: rgba(128, 203, 39, 0.14);
+      border-color: #80cb27;
+      box-shadow: 0 8px 24px rgba(128, 203, 39, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .badge-lime { background: #80cb27; color: #132630; }
+    .badge-err { background: #d9534f; color: #ffffff; }
+    .badge-navy { background: #132630; color: #ffffff; }
+
+    .code-navy {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12.5px;
+      line-height: 1.55;
+      background: rgba(19, 38, 48, 0.94);
+      border: 1px solid rgba(19, 38, 48, 0.25);
+      border-radius: 14px;
+      color: #f7f9f4;
+      padding: 16px;
+      margin: 0;
+      overflow-x: auto;
+    }
+
+    table { width: 100%; border-collapse: collapse; text-align: left; font-size: 12.5px; }
+    th { padding: 11px 12px 11px 0; border-bottom: 1px solid #e4ede0; color: #3e4f58; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; }
+    td { padding: 13px 12px 13px 0; border-bottom: 1px solid #e4ede0; color: #132630; }
+
+    @media (max-width: 960px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .col-5, .col-7, .col-6 { grid-column: span 12 / span 12; }
+    }
+
+    @media (max-width: 719px) {
+      .shell { padding: 16px 14px 88px; gap: 14px; }
+      .kpi-value { font-size: 28px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="glass-stage">
+    <div class="refraction-backdrop" aria-hidden="true">
+      <div class="aura-lime-top"></div>
+      <div class="aura-sage-right"></div>
+      <div class="aura-navy-soft"></div>
+      <div class="refraction-ribbon"></div>
+      <div class="refraction-grid"></div>
+    </div>
+
+    <div class="shell">
+      <header class="liquid-glass topbar">
+        <div class="brand-group">
+          <span class="up-logo-circle">$</span>
+          <div>
+            <div class="brand-title">Utility Profit <span class="brand-tag">Automation Ops</span></div>
+            <div class="brand-sub">Playwright Session Failure Triage, Idempotency Guard &amp; PM Sync Verification</div>
+          </div>
+        </div>
+        <div class="status-group">
+          <span class="live-pill tabular-nums"><span class="dot-lime"></span><span id="pm-count-badge">6 PM INTEGRATIONS LIVE</span></span>
+          <span class="liquid-pill" style="padding: 6px 14px; font-size: 12px; font-weight: 700; color: #132630;">IDEMPOTENCY LOCK ON</span>
+        </div>
+      </header>
+
+      <section class="kpi-grid">
+        <div class="liquid-glass kpi-card">
+          <div class="kpi-label">Portal Completion Rate</div>
+          <div class="kpi-value tabular-nums" id="kpi-rate">94.8%</div>
+          <div class="kpi-sub" id="kpi-runs">1,420 move-in runs (last 24h)</div>
+        </div>
+        <div class="liquid-glass kpi-card" style="border-color: rgba(217, 83, 79, 0.45);">
+          <div class="kpi-label" style="color: #b73a36;">Selector Drift Alerts</div>
+          <div class="kpi-value tabular-nums" style="color: #b73a36;" id="kpi-drift">2</div>
+          <div class="kpi-sub">Duke Energy &amp; AT&amp;T DOM changed</div>
+        </div>
+        <div class="liquid-glass kpi-card">
+          <div class="kpi-label">Duplicate Orders Blocked</div>
+          <div class="kpi-value tabular-nums" id="kpi-dupes">19</div>
+          <div class="kpi-sub">Caught by move-in idempotency key</div>
+        </div>
+        <div class="liquid-glass kpi-card">
+          <div class="kpi-label">Mean Recovery Time</div>
+          <div class="kpi-value tabular-nums" id="kpi-mttr">3m 40s</div>
+          <div class="kpi-sub">Auto-classified trace + patch diff</div>
+        </div>
+      </section>
+
+      <div>
+        <nav class="liquid-pill tab-dock" role="tablist">
+          <button class="tab-pill active" data-tab="traces" role="tab" aria-selected="true">1. Playwright Failure Triage</button>
+          <button class="tab-pill" data-tab="idempotency" role="tab" aria-selected="false">2. Idempotency &amp; Retry Guard</button>
+          <button class="tab-pill" data-tab="pmsync" role="tab" aria-selected="false">3. PM Verification Sync</button>
+        </nav>
+      </div>
+
+      <!-- TAB 1 -->
+      <main id="panel-traces" class="stack-sm" style="gap: 20px;">
+        <div class="liquid-glass filter-bar">
+          <div class="pill-row" id="provider-filters">
+            <button class="filter-pill active" data-filter="ALL">All Runs</button>
+            <button class="filter-pill" data-filter="DOM_DRIFT">DOM Selector Drift</button>
+            <button class="filter-pill" data-filter="API_TIMEOUT">Portal Timeout</button>
+            <button class="filter-pill" data-filter="VERIFIED">Verified Setup</button>
+          </div>
+          <span style="font-size: 12px; font-weight: 500; color: #3e4f58;">Classifies recorded Playwright traces into actionable root causes</span>
+        </div>
+
+        <div class="split-12">
+          <div class="col-5 liquid-glass-elevated pane">
+            <div class="pane-header">
+              <span style="font-size: 12px; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase;">RECENT PORTAL SESSIONS</span>
+              <span class="tabular-nums" style="font-size: 12px; font-weight: 600; color: #3e4f58;" id="trace-count">Loading...</span>
+            </div>
+            <div id="trace-list" class="stack-sm"></div>
+          </div>
+
+          <div class="col-7 liquid-glass-elevated pane" id="trace-detail"></div>
+        </div>
+      </main>
+
+      <!-- TAB 2 -->
+      <section id="panel-idempotency" class="hidden">
+        <div class="split-12">
+          <div class="col-6 liquid-glass-elevated pane">
+            <div>
+              <div style="font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.14em; color: #4f8e1a;">SAFE RETRY ENGINE</div>
+              <div style="width: 48px; height: 4px; background: #80cb27; border-radius: 2px; margin: 8px 0;"></div>
+              <h2 style="margin: 0; font-size: 17px; font-weight: 800; color: #132630;">Duplicate Order &amp; Retry Guard Simulator</h2>
+              <p style="margin: 6px 0 0; font-size: 12.5px; color: #2c3e4a;">Calls the live server-side idempotency endpoint to acquire a move-in lock and block duplicate portal retries with HTTP 409.</p>
+            </div>
+            <div class="stack-sm">
+              <div class="liquid-glass-cell" style="padding: 14px;">
+                <div style="font-size: 11px; font-weight: 700; text-transform: uppercase; color: #3e4f58; margin-bottom: 4px;">Deterministic Idempotency Key</div>
+                <div style="font-family: monospace; font-size: 12.5px; font-weight: 700; color: #4f8e1a;" id="idem-key">idem_appfolio_mv88412_duke_elec_20261001</div>
+              </div>
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                <div class="liquid-glass-cell" style="padding: 12px;">
+                  <div style="font-size: 11px; text-transform: uppercase; font-weight: 700; color: #3e4f58;">Tenant &amp; Unit</div>
+                  <div style="font-size: 12.5px; font-weight: 700; color: #132630; margin-top: 3px;">Jordan Ellis, #322 Phoenix</div>
+                </div>
+                <div class="liquid-glass-cell" style="padding: 12px;">
+                  <div style="font-size: 11px; text-transform: uppercase; font-weight: 700; color: #3e4f58;">Provider &amp; PM</div>
+                  <div style="font-size: 12.5px; font-weight: 700; color: #132630; margin-top: 3px;">Duke Energy / AppFolio</div>
+                </div>
+              </div>
+            </div>
+            <div class="pill-row">
+              <button type="button" id="btn-first-submit" class="btn-up-lime">1. Dispatch Initial Setup</button>
+              <button type="button" id="btn-retry-submit" class="filter-pill">2. Simulate Timeout Retry</button>
+              <button type="button" id="btn-reset-idem" class="filter-pill">Reset Lock</button>
+            </div>
+          </div>
+
+          <div class="col-6 liquid-glass-elevated pane" id="idem-log-pane"></div>
+        </div>
+      </section>
+
+      <!-- TAB 3 -->
+      <section id="panel-pmsync" class="hidden">
+        <div class="liquid-glass-elevated pane">
+          <div class="pane-header" style="flex-wrap: wrap; gap: 12px;">
+            <div>
+              <div style="font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.14em; color: #4f8e1a;">PM SOFTWARE SYNC</div>
+              <h2 style="margin: 4px 0 0; font-size: 17px; font-weight: 800; color: #132630;">Embedded PM Verification Feed</h2>
+            </div>
+            <span class="badge badge-lime">WEBHOOK SYNC HEALTHY</span>
+          </div>
+          <div style="overflow-x: auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Tenant / Unit</th>
+                  <th>PM Platform</th>
+                  <th>Utility Provider</th>
+                  <th>Account Number</th>
+                  <th>Proof File</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="pmsync-body" class="tabular-nums"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const IDEM_KEY = "idem_appfolio_mv88412_duke_elec_20261001";
+    let activeFilter = "ALL";
+    let selectedTraceId = null;
+    let traces = [];
+    let idemState = "IDLE";
+    let idemEvents = [
+      { ts: "Ready", badge: "INFO", msg: "Click '1. Dispatch Initial Setup' to acquire the server-side move-in idempotency lock." }
+    ];
+
+    function escapeHtml(s) {
+      return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    async function loadTraces() {
+      const res = await fetch(`/api/traces?category=${encodeURIComponent(activeFilter)}`);
+      const data = await res.json();
+      if (!res.ok) return;
+
+      document.getElementById("pm-count-badge").textContent = `${data.metrics.pmIntegrations} PM INTEGRATIONS LIVE`;
+      document.getElementById("kpi-rate").textContent = `${data.metrics.completionRatePct}%`;
+      document.getElementById("kpi-runs").textContent = `${data.metrics.runs24h.toLocaleString()} move-in runs (last 24h)`;
+      document.getElementById("kpi-drift").textContent = data.metrics.selectorDriftAlerts;
+      document.getElementById("kpi-dupes").textContent = data.metrics.duplicateOrdersBlocked;
+      document.getElementById("kpi-mttr").textContent = data.metrics.meanRecovery;
+
+      traces = data.items || [];
+      document.getElementById("trace-count").textContent = `${traces.length} shown`;
+
+      if (!traces.some((t) => t.id === selectedTraceId)) {
+        selectedTraceId = traces[0]?.id || null;
+      }
+      renderTraces();
+    }
+
+    function renderTraces() {
+      const listEl = document.getElementById("trace-list");
+      listEl.innerHTML = traces.map((t) => {
+        const badgeClass = t.category === "VERIFIED" ? "badge-lime" : "badge-err";
+        return `
+          <button type="button" class="run-card ${t.id === selectedTraceId ? "selected" : ""}" data-id="${escapeHtml(t.id)}">
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px;">
+              <span class="badge ${badgeClass}">${escapeHtml(t.statusLabel)}</span>
+              <span class="tabular-nums" style="font-size: 12px; font-family: monospace; color: #3e4f58;">${escapeHtml(t.duration)}</span>
+            </div>
+            <div style="font-size: 13.5px; font-weight: 700; color: #132630;">${escapeHtml(t.provider)}</div>
+            <div style="font-size: 12px; color: #3e4f58; margin-top: 2px;">${escapeHtml(t.tenant)} | ${escapeHtml(t.pm)}</div>
+          </button>
+        `;
+      }).join("");
+
+      listEl.querySelectorAll(".run-card").forEach((el) => {
+        el.addEventListener("click", () => {
+          selectedTraceId = el.dataset.id;
+          renderTraces();
+        });
+      });
+
+      const current = traces.find((t) => t.id === selectedTraceId) || traces[0];
+      if (!current) return;
+      const badgeClass = current.category === "VERIFIED" ? "badge-lime" : "badge-err";
+
+      document.getElementById("trace-detail").innerHTML = `
+        <div class="pane-header" style="align-items: flex-start; flex-wrap: wrap; gap: 12px;">
+          <div>
+            <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap;">
+              <span class="badge ${badgeClass}">${escapeHtml(current.statusLabel)}</span>
+              <span class="badge badge-navy">${escapeHtml(current.pm)}</span>
+              <span style="font-size: 12px; font-family: monospace; color: #3e4f58;">${escapeHtml(current.id)}</span>
+            </div>
+            <h3 style="margin: 0; font-size: 17px; font-weight: 800; color: #132630;">${escapeHtml(current.provider)}</h3>
+            <div style="font-size: 12px; color: #3e4f58; margin-top: 3px;">${escapeHtml(current.tenant)}</div>
+          </div>
+          <div class="liquid-glass-cell" style="padding: 10px 14px; text-align: right;">
+            <div style="font-size: 11px; font-weight: 700; text-transform: uppercase; color: #3e4f58;">Failed Step</div>
+            <div style="font-size: 12px; font-weight: 700; color: #132630; margin-top: 2px;">${escapeHtml(current.stepFailed)}</div>
+          </div>
+        </div>
+
+        <div class="liquid-glass-cell" style="padding: 14px; border-color: rgba(128,203,39,0.45); background: rgba(128,203,39,0.10);">
+          <div style="font-size: 11px; font-weight: 800; text-transform: uppercase; color: #4f8e1a; margin-bottom: 4px;">Automated Root Cause Classification</div>
+          <div style="font-size: 12.5px; font-weight: 500; color: #132630;">${escapeHtml(current.rootCause)}</div>
+        </div>
+
+        <div>
+          <div style="font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 8px;">PLAYWRIGHT STEP TRACE</div>
+          <div class="stack-sm">
+            ${current.steps.map((st) => `<div class="liquid-glass-cell" style="padding: 10px 14px; font-family: monospace; font-size: 12px; color: #2c3e4a;">${escapeHtml(st)}</div>`).join("")}
+          </div>
+        </div>
+
+        <div>
+          <div style="font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 8px;">RESILIENT PLAYWRIGHT FIX DIFF</div>
+          <pre class="code-navy"><code>${escapeHtml(current.fixPatch)}</code></pre>
+        </div>
+      `;
+    }
+
+    function renderIdem() {
+      const pillClass = idemState === "BLOCKED_DUPLICATE"
+        ? "badge-lime"
+        : idemState === "LOCKED"
+          ? "badge-navy"
+          : "badge-lime";
+
+      document.getElementById("idem-log-pane").innerHTML = `
+        <div class="pane-header">
+          <div>
+            <div style="font-size: 11px; font-weight: 700; text-transform: uppercase; color: #3e4f58;">Server-Side Idempotency State</div>
+            <div style="font-size: 16px; font-weight: 800; color: #132630; margin-top: 2px;">${escapeHtml(idemState)}</div>
+          </div>
+          <span class="badge ${pillClass}">${escapeHtml(idemState)}</span>
+        </div>
+        <div class="stack-sm">
+          ${idemEvents.map((ev) => `
+            <div class="liquid-glass-cell" style="padding: 14px; font-size: 12.5px;">
+              <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
+                <span style="font-family: monospace; color: #3e4f58;">${escapeHtml(ev.ts)}</span>
+                <strong style="color: ${ev.badge === "GUARD" ? "#4f8e1a" : ev.badge === "WARN" ? "#b73a36" : "#132630"};">${escapeHtml(ev.badge)}</strong>
+              </div>
+              <div style="color: #2c3e4a; font-weight: 500;">${escapeHtml(ev.msg)}</div>
+            </div>
+          `).join("")}
+        </div>
+      `;
+    }
+
+    async function callDispatch(label) {
+      const res = await fetch("/api/idempotency/dispatch", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ key: IDEM_KEY })
+      });
+      const data = await res.json();
+      idemState = data.state || "ERROR";
+      idemEvents.unshift({
+        ts: `${label} (HTTP ${res.status})`,
+        badge: res.status === 409 ? "GUARD" : "WARN",
+        msg: data.message || data.error
+      });
+      renderIdem();
+    }
+
+    async function loadPmSync() {
+      const res = await fetch("/api/pmsync");
+      const data = await res.json();
+      document.getElementById("pmsync-body").innerHTML = (data.rows || []).map((r) => `
+        <tr>
+          <td style="font-weight: 700;">${escapeHtml(r.tenant)}</td>
+          <td>${escapeHtml(r.pm)}</td>
+          <td>${escapeHtml(r.provider)}</td>
+          <td style="font-family: monospace;">${escapeHtml(r.accountNumber)}</td>
+          <td style="font-family: monospace; font-weight: 600; color: ${r.status === "VERIFIED" ? "#4f8e1a" : "#3e4f58"};">${escapeHtml(r.proofFile)}</td>
+          <td><span class="badge ${r.status === "VERIFIED" ? "badge-lime" : "badge-err"}">${escapeHtml(r.status)}</span></td>
+        </tr>
+      `).join("");
+    }
+
+    document.querySelectorAll(".tab-pill").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-pill").forEach((b) => {
+          b.classList.remove("active");
+          b.setAttribute("aria-selected", "false");
+        });
+        btn.classList.add("active");
+        btn.setAttribute("aria-selected", "true");
+        ["traces", "idempotency", "pmsync"].forEach((id) => {
+          document.getElementById(`panel-${id}`).classList.toggle("hidden", id !== btn.dataset.tab);
+        });
+      });
+    });
+
+    document.querySelectorAll("#provider-filters .filter-pill").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#provider-filters .filter-pill").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeFilter = btn.dataset.filter;
+        loadTraces();
+      });
+    });
+
+    document.getElementById("btn-first-submit").addEventListener("click", () => callDispatch("Dispatch #1"));
+    document.getElementById("btn-retry-submit").addEventListener("click", () => callDispatch("Retry #2"));
+    document.getElementById("btn-reset-idem").addEventListener("click", async () => {
+      const res = await fetch("/api/idempotency/reset", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ key: IDEM_KEY })
+      });
+      const data = await res.json();
+      idemState = data.state;
+      idemEvents = [{ ts: "Reset", badge: "INFO", msg: data.message }];
+      renderIdem();
+    });
+
+    loadTraces();
+    loadPmSync();
+    renderIdem();
+  </script>
+</body>
+</html>
